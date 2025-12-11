@@ -6,11 +6,14 @@ use App\Filament\Resources\PrincipleResource\Pages;
 use App\Models\Principle;
 use Filament\Forms;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Get;
+use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\IconEntry\IconEntrySize;
+use Filament\Infolists\Components\ImageEntry;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -23,6 +26,8 @@ use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Illuminate\Support\HtmlString;
 use Illuminate\Database\Eloquent\Builder;
+use Filament\Infolists\Infolist;
+use Filament\Infolists\Components\Section;
 
 class PrincipleResource extends Resource
 {
@@ -122,12 +127,58 @@ class PrincipleResource extends Resource
             ])
             ->filters([])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make()
+                    ->successNotification(
+                        Notification::make()
+                            ->title('Berhasil!')
+                            ->body('Data telah dihapus dari sistem.')
+                            ->success()
+                    ),
             ])
             ->bulkActions([
                 Tables\Actions\DeleteBulkAction::make(),
             ]);
     }
+
+    public static function infoList(Infolist $infolist): Infolist
+    {
+        return $infolist
+            ->schema([
+                Section::make('Informasi Utama')
+                    ->description('Detail lengkap mengenai item ini.')
+                    ->icon('heroicon-o-light-bulb')
+                    ->columns(3)
+                    ->schema([
+                        // image
+                        ImageEntry::make('image_url')
+                            ->label('Gambar')
+                            ->columnSpan(1),
+                        Section::make()
+                            ->columns(1)
+                            ->schema([
+                                // judul
+                                TextEntry::make('title')
+                                    ->label('Judul')
+                                    ->weight('bold')
+                                    ->size('lg'),
+                                // deskripsi
+                                TextEntry::make('description')
+                                    ->label('Deskripsi')
+                                    ->markdown(),
+                                // Ststus aktif
+                                TextEntry::make('is_active')
+                                    ->label('status')
+                                    ->formatStateUsing(fn($state) => $state ? 'Aktif' : 'Tidak Aktif')
+                                    ->badge()
+                                    ->color(fn($state) => $state ? 'success' : 'denger'),
+                            ])
+                            ->columnSpan(2),
+                    ]),
+            ]);
+    }
+
 
     public static function getPages(): array
     {
