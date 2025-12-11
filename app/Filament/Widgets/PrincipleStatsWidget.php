@@ -8,9 +8,10 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class PrincipleStatsWidget extends BaseWidget
 {
+    protected static ?int $sort = 1;
     public function getHeading(): ?string
     {
-        return "Statistik";
+        return "Statistik Principles";
     }
     protected function getCards(): array
     {

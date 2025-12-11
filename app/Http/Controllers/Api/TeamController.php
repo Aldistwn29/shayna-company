@@ -5,17 +5,37 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Team;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class TeamController extends Controller
 {
     public function index()
     {
-        return response()->json(Team::latest()->get());
+        $teams = Team::query()
+            ->orderBy('sort_order')
+            ->orderByDesc('created_at')
+            ->get();
+
+        return response()->json($teams);
     }
 
     public function show(Team $team)
     {
         return response()->json($team);
+    }
+
+    /**
+     * Endpoint khusus untuk anggota aktif.
+     */
+    public function active()
+    {
+        $teams = Team::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderByDesc('created_at')
+            ->get();
+
+        return response()->json($teams);
     }
 
     public function store(Request $request)
@@ -25,9 +45,14 @@ class TeamController extends Controller
             'position'  => ['required', 'string', 'max:255'],
             'location'  => ['required', 'string', 'max:255'],
             'image_url' => ['required', 'string', 'max:2048'], // bisa path lokal atau URL penuh
+            'is_active' => ['sometimes', 'boolean'],
+            'sort_order' => ['sometimes', 'integer'],
         ]);
 
-        $team = Team::create($data);
+        $team = Team::create(array_merge([
+            'is_active' => true,
+            'sort_order' => 0,
+        ], $data));
 
         return response()->json($team, 201);
     }
@@ -39,6 +64,8 @@ class TeamController extends Controller
             'position'  => ['sometimes', 'required', 'string', 'max:255'],
             'location'  => ['sometimes', 'required', 'string', 'max:255'],
             'image_url' => ['sometimes', 'required', 'string', 'max:2048'],
+            'is_active' => ['sometimes', 'boolean'],
+            'sort_order' => ['sometimes', 'integer'],
         ]);
 
         $team->update($data);
@@ -50,7 +77,7 @@ class TeamController extends Controller
     {
         $team->delete();
 
-        return response()->json(['message' => 'Team deleted']);
+        return response()->json(['message' => 'Team deleted'], Response::HTTP_OK);
     }
 }
 

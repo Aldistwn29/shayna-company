@@ -15,6 +15,8 @@ class Dashboard extends Page
         return [
             \App\Filament\Widgets\PrincipleStatsWidget::class,
             \App\Filament\Widgets\LatestPrinciplesWidget::class,
+            \App\Filament\Widgets\TeamStatsWidget::class,
+            \App\Filament\Widgets\LatestTeamWidget::class,
         ];
     }
 }

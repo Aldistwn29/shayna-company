@@ -22,5 +22,6 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::apiResource('principles', PrincipleController::class);
+Route::get('teams/active', [TeamController::class, 'active'])->name('teams.active');
 Route::apiResource('teams', TeamController::class);
 
